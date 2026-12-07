@@ -5,8 +5,9 @@ Instrument ESM JavaScript and TypeScript before Bun loads them, retain separate
 counters for isolated contexts and awaited Bun subprocesses, and generate
 standard Istanbul JSON, LCOV, HTML, or text reports.
 
-This beta targets **Bun 1.4.3** on macOS and Linux. It is
-distributed through GitHub Releases under the MIT license.
+This beta requires **Bun 1.4.3 or later** on macOS and Linux. Development and
+release verification use **Bun 1.4.5**. It is distributed through GitHub Releases
+under the MIT license.
 
 ## Install a released version
 

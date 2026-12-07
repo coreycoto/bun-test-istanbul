@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
   type ReleaseManifest,
   releaseIdentity,
+  requireReleaseBun,
   sha256,
   validateRelease,
   verifyChecksums,
@@ -29,6 +30,7 @@ test("release identity binds prerelease version, source and artifact", () => {
       manifest.version,
       manifest.sourceCommit,
       manifest.sourceTree,
+      "1.4.3",
     ).prerelease,
   ).toBe(true);
   expect(releaseIdentity("1.0.0").prerelease).toBe(false);
@@ -36,6 +38,7 @@ test("release identity binds prerelease version, source and artifact", () => {
     { ...manifest, sourceCommit: "c".repeat(40) },
     { ...manifest, version: "0.1.0" },
     { ...manifest, sourceTree: "c".repeat(40) },
+    { ...manifest, bunVersion: "1.4.5" },
     {
       ...manifest,
       asset: { ...manifest.asset, filename: "../../outside.tgz" },
@@ -47,9 +50,15 @@ test("release identity binds prerelease version, source and artifact", () => {
         manifest.version,
         manifest.sourceCommit,
         manifest.sourceTree,
+        "1.4.3",
       ),
     ).toThrow("Release identity");
   expect(() => releaseIdentity("0.1.0; command")).toThrow("SemVer");
+});
+test("release checks compare the current runtime to the exact checkout pin", () => {
+  expect(requireReleaseBun(`bun@${Bun.version}`)).toBe(Bun.version);
+  expect(() => requireReleaseBun("bun@^1.4.3")).toThrow("exact Bun pin");
+  expect(() => requireReleaseBun("bun@0.0.0")).toThrow("require Bun 0.0.0");
 });
 test("checksum verification refuses missing, added and altered artifacts", () => {
   const entries = {
