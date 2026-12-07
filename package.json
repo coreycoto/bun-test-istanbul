@@ -24,7 +24,7 @@
   "engines": {
     "bun": ">=1.4.3"
   },
-  "packageManager": "bun@1.4.3",
+  "packageManager": "bun@1.4.5",
   "exports": {
     ".": {
       "types": "./src/index.ts",

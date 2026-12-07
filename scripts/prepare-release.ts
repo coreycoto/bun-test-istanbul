@@ -5,6 +5,7 @@ import { checkConsumer, command } from "./consumer-check.ts";
 import {
   type ReleaseManifest,
   releaseIdentity,
+  requireReleaseBun,
   sha256,
   validateRelease,
 } from "./release-contract.ts";
@@ -12,8 +13,7 @@ import {
 const root = resolve(import.meta.dir, "..");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const identity = releaseIdentity(pkg.version);
-if (Bun.version !== "1.4.3")
-  throw new Error("Release preparation requires Bun 1.4.3");
+const bunVersion = requireReleaseBun(pkg.packageManager);
 if (
   command(
     ["git", "status", "--porcelain", "--untracked-files=all"],
@@ -87,7 +87,7 @@ const manifest: ReleaseManifest = {
     bytes: bytes.length,
   },
 };
-validateRelease(manifest, pkg.version, commit, tree);
+validateRelease(manifest, pkg.version, commit, tree, bunVersion);
 if (
   command(
     ["git", "status", "--porcelain", "--untracked-files=all"],

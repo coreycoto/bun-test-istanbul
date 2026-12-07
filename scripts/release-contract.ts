@@ -12,6 +12,18 @@ export function releaseIdentity(version: string) {
     prerelease: version.includes("-"),
   };
 }
+export function requireReleaseBun(packageManager: unknown): string {
+  const version =
+    typeof packageManager === "string"
+      ? /^bun@(\d+\.\d+\.\d+)$/.exec(packageManager)?.[1]
+      : undefined;
+  if (!version) throw new Error("Set an exact Bun pin in packageManager");
+  if (Bun.version !== version)
+    throw new Error(
+      `Release checks require Bun ${version}, got ${Bun.version}`,
+    );
+  return version;
+}
 export interface ReleaseManifest {
   schemaVersion: 1;
   name: "bun-test-istanbul";
@@ -28,6 +40,7 @@ export function validateRelease(
   version: string,
   commit: string,
   tree: string,
+  bunVersion: string,
 ) {
   const expected = releaseIdentity(version);
   if (
@@ -40,7 +53,7 @@ export function validateRelease(
     !/^[a-f0-9]{40}$/.test(commit) ||
     manifest.sourceTree !== tree ||
     !/^[a-f0-9]{40}$/.test(tree) ||
-    manifest.bunVersion !== "1.4.3" ||
+    manifest.bunVersion !== bunVersion ||
     manifest.asset?.filename !== expected.filename ||
     !/^[a-f0-9]{64}$/.test(manifest.asset.sha256) ||
     !Number.isSafeInteger(manifest.asset.bytes) ||

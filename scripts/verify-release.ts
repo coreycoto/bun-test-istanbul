@@ -5,6 +5,7 @@ import { checkConsumer, command } from "./consumer-check.ts";
 import {
   type ReleaseManifest,
   releaseIdentity,
+  requireReleaseBun,
   sha256,
   validateRelease,
   verifyChecksums,
@@ -13,6 +14,7 @@ import {
 const root = resolve(import.meta.dir, "..");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const identity = releaseIdentity(pkg.version);
+const bunVersion = requireReleaseBun(pkg.packageManager);
 const commit = command(["git", "rev-parse", "HEAD"], root).trim();
 const tree = command(["git", "rev-parse", "HEAD^{tree}"], root).trim();
 const args = process.argv.slice(2);
@@ -43,7 +45,7 @@ const manifestBytes = await acquire("release.json");
 const manifest = JSON.parse(
   new TextDecoder().decode(manifestBytes),
 ) as ReleaseManifest;
-validateRelease(manifest, pkg.version, commit, tree);
+validateRelease(manifest, pkg.version, commit, tree, bunVersion);
 const bytes = await acquire(identity.filename);
 if (
   sha256(bytes) !== manifest.asset.sha256 ||
